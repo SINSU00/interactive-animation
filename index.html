@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 모바일 화면 크기에 맞게 뷰포트 설정 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>interactive-animation</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- 전체 화면 캔버스: 모든 애니메이션이 여기에 그려짐 -->
+  <canvas id="canvas"></canvas>
+
+  <!-- 게임 UI 오버레이: 별 잡기 게임 상태 표시 -->
+  <div id="game-ui" class="hidden">
+    <div id="game-score">점수: <span id="score-value">0</span></div>
+    <div id="game-level">레벨: <span id="level-value">1</span></div>
+    <div id="game-combo" class="hidden">콤보: x<span id="combo-value">0</span></div>
+    <div id="game-lives">
+      <span class="heart" id="heart-1">♥</span>
+      <span class="heart" id="heart-2">♥</span>
+      <span class="heart" id="heart-3">♥</span>
+    </div>
+  </div>
+
+  <!-- 레벨업 / 게임오버 알림 -->
+  <div id="level-up-notice" class="notice hidden">레벨 업!</div>
+
+  <!-- 게임 오버 화면 -->
+  <div id="game-over-screen" class="hidden">
+    <div class="game-over-box">
+      <h2>게임 종료!</h2>
+      <p>최종 점수: <span id="final-score">0</span></p>
+      <button id="restart-btn">다시 시작</button>
+      <button id="exit-game-btn">나가기</button>
+    </div>
+  </div>
+
+  <!-- 하단 모드 선택 버튼 바 -->
+  <div id="mode-selector">
+    <button class="mode-btn active" data-mode="particles" title="파티클 (1)">✨</button>
+    <button class="mode-btn" data-mode="fireworks" title="불꽃놀이 (2)">🎆</button>
+    <button class="mode-btn" data-mode="ripple" title="파동 (3)">〰️</button>
+    <button class="mode-btn" data-mode="drawing" title="드로잉 (4)">🎨</button>
+    <button class="mode-btn" data-mode="sand" title="모래 (5)">🏜️</button>
+    <button class="mode-btn" data-mode="game" title="별 잡기 (6)">⭐</button>
+  </div>
+
+  <!-- 현재 모드 이름 표시 -->
+  <div id="mode-label">✨ 파티클</div>
+
+  <!-- 도움말 버튼 -->
+  <button id="help-btn" title="도움말">?</button>
+
+  <!-- 도움말 팝업 -->
+  <div id="help-popup" class="hidden">
+    <div class="help-content">
+      <h3>사용 방법</h3>
+      <ul>
+        <li><b>1</b> — 파티클: 마우스를 움직여보세요</li>
+        <li><b>2</b> — 불꽃놀이: 클릭하면 폭죽이 터져요</li>
+        <li><b>3</b> — 파동: 클릭하면 파동이 퍼져요</li>
+        <li><b>4</b> — 드로잉: 드래그해서 그림을 그려요</li>
+        <li><b>5</b> — 모래: 클릭하면 모래가 쌓여요</li>
+        <li><b>6</b> — 별 잡기: 별을 클릭해 점수를 모아요</li>
+      </ul>
+      <button id="close-help">닫기</button>
+    </div>
+  </div>
+
+  <!-- 핵심 모듈 먼저 로드 -->
+  <script src="js/core/object-pool.js"></script>
+  <script src="js/core/event-bus.js"></script>
+  <script src="js/core/engine.js"></script>
+
+  <!-- 효과 모듈 로드 -->
+  <script src="js/effects/background.js"></script>
+  <script src="js/effects/particles.js"></script>
+  <script src="js/effects/fireworks.js"></script>
+  <script src="js/effects/ripple.js"></script>
+  <script src="js/effects/drawing.js"></script>
+  <script src="js/effects/sand.js"></script>
+
+  <!-- 게임 모듈 로드 -->
+  <script src="js/game/star-catcher.js"></script>
+
+  <!-- 진입점: 모든 모듈 로드 후 실행 -->
+  <script src="js/main.js"></script>
+
+</body>
+</html>

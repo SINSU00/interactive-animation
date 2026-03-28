@@ -1,0 +1,371 @@
+/* ===== 기본 초기화 ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 전체 배경: 검정으로 설정 (캔버스가 위에 덮임) */
+body {
+  background: #000;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  user-select: none; /* 드래그 중 텍스트 선택 방지 */
+}
+
+/* ===== 전체 화면 캔버스 ===== */
+#canvas {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* ===== 게임 UI ===== */
+#game-ui {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none; /* 캔버스 클릭 방해 안 하게 */
+  z-index: 10;
+}
+
+/* 점수 표시 (좌상단) */
+#game-score {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(255, 200, 0, 0.8);
+}
+
+/* 레벨 표시 (우상단) */
+#game-level {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  color: #fff;
+  font-size: 1.2rem;
+  text-shadow: 0 0 8px rgba(100, 200, 255, 0.8);
+}
+
+/* 콤보 표시 (우상단, 레벨 아래) */
+#game-combo {
+  position: absolute;
+  top: 52px;
+  right: 20px;
+  color: #ffd700;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.9);
+  animation: pulse 0.3s ease;
+}
+
+/* 목숨 표시 (하단 중앙) */
+#game-lives {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.8rem;
+  letter-spacing: 6px;
+}
+
+.heart {
+  color: #ff4466;
+  text-shadow: 0 0 10px rgba(255, 60, 80, 0.8);
+  transition: opacity 0.3s;
+}
+
+.heart.lost {
+  opacity: 0.2;
+  color: #555;
+  text-shadow: none;
+}
+
+/* ===== 레벨업 알림 ===== */
+.notice {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffd700;
+  font-size: 3rem;
+  font-weight: bold;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.9);
+  pointer-events: none;
+  z-index: 20;
+  animation: fadeUp 1.5s ease forwards;
+}
+
+@keyframes fadeUp {
+  0%   { opacity: 0; transform: translate(-50%, -40%); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -80%); }
+}
+
+/* ===== 게임 오버 화면 ===== */
+#game-over-screen {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.game-over-box {
+  background: rgba(20, 20, 40, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 40px 60px;
+  text-align: center;
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+
+.game-over-box h2 {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+  color: #ffd700;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+}
+
+.game-over-box p {
+  font-size: 1.4rem;
+  margin-bottom: 28px;
+  color: #ccc;
+}
+
+.game-over-box button {
+  margin: 0 8px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+#restart-btn {
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  color: #000;
+  font-weight: bold;
+}
+
+#exit-game-btn {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+.game-over-box button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+}
+
+/* ===== 하단 모드 선택 바 ===== */
+#mode-selector {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  border-radius: 50px;
+  padding: 10px 18px;
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mode-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mode-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.1);
+}
+
+.mode-btn.active {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  transform: scale(1.18);
+}
+
+/* ===== 현재 모드 이름 표시 ===== */
+#mode-label {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ===== 도움말 버튼 ===== */
+#help-btn {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(0,0,0,0.4);
+  color: rgba(255,255,255,0.6);
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s;
+}
+
+#help-btn:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+/* ===== 도움말 팝업 ===== */
+#help-popup {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 30, 0.92);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  padding: 24px 32px;
+  color: #ddd;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  min-width: 260px;
+}
+
+.help-content h3 {
+  color: #fff;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+}
+
+.help-content ul {
+  list-style: none;
+  line-height: 2;
+  font-size: 0.9rem;
+}
+
+.help-content li b {
+  color: #ffd700;
+  margin-right: 6px;
+}
+
+#close-help {
+  margin-top: 16px;
+  padding: 8px 20px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: block;
+  width: 100%;
+}
+
+#close-help:hover {
+  background: rgba(255,255,255,0.18);
+}
+
+/* ===== 유틸리티 ===== */
+.hidden {
+  display: none !important;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ===== 모바일 대응 (max-width: 768px) ===== */
+@media (max-width: 768px) {
+  .mode-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  #mode-selector {
+    gap: 6px;
+    padding: 8px 14px;
+    bottom: 12px;
+  }
+
+  #mode-label {
+    bottom: 72px;
+    font-size: 0.78rem;
+  }
+
+  #game-score {
+    font-size: 1.1rem;
+    top: 12px;
+    left: 14px;
+  }
+
+  #game-level {
+    font-size: 1rem;
+    top: 12px;
+    right: 14px;
+  }
+
+  #game-combo {
+    font-size: 0.95rem;
+    top: 44px;
+  }
+
+  #game-lives {
+    font-size: 1.4rem;
+    bottom: 76px;
+  }
+
+  .game-over-box {
+    padding: 28px 32px;
+    margin: 0 16px;
+  }
+
+  .game-over-box h2 {
+    font-size: 2rem;
+  }
+
+  .notice {
+    font-size: 2.2rem;
+  }
+
+  #help-popup {
+    min-width: 220px;
+    padding: 18px 22px;
+  }
+}
